@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Player - Reproductor de Música Profesional</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body data-theme="dark">
+    <div class="app-container">
+        <!-- Fondo animado -->
+        <div class="animated-bg"></div>
+        
+        <!-- Header -->
+        <header class="player-header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-music"></i>
+                    <span>NEON PLAYER</span>
+                </div>
+                <div class="header-controls">
+                    <button class="btn-icon" id="themeToggle" title="Cambiar tema">
+                        <i class="fas fa-palette"></i>
+                    </button>
+                    <button class="btn-icon" id="diagnoseBtn" title="Diagnóstico">
+                        <i class="fas fa-stethoscope"></i>
+                    </button>
+                    <button class="btn-icon" id="fullscreenToggle" title="Pantalla completa">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenido principal -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="library-sidebar">
+                <!-- Área de carga -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-folder-plus"></i> Biblioteca</h3>
+                    <div class="upload-area" id="uploadArea" style="border: 2px dashed var(--primary-color); border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s ease;">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: var(--primary-color); margin-bottom: 10px;"></i>
+                        <h4 style="color: var(--primary-color); margin-bottom: 5px;">Seleccionar Carpeta</h4>
+                        <p style="color: var(--text-secondary); font-size: 0.8rem;">Arrastra o haz clic para seleccionar una carpeta con música</p>
+                        <input type="file" id="fileInput" style="display: none;" multiple accept="audio/*" webkitdirectory directory>
+                    </div>
+                </div>
+
+                <!-- Listas de reproducción -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-list"></i> Listas</h3>
+                    <div class="playlist-buttons" id="playlistButtons">
+                        <!-- Los botones se generan dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Estadísticas -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-chart-bar"></i> Estadísticas</h3>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="totalSongs">0</span>
+                            <span class="stat-label">Canciones</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="totalTime">0:00</span>
+                            <span class="stat-label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controles rápidos -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-sliders-h"></i> Controles</h3>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button class="btn-small" id="clearBtn">
+                            <i class="fas fa-trash"></i> Limpiar
+                        </button>
+                        <button class="btn-small" id="eqBtn">
+                            <i class="fas fa-equalizer"></i> EQ
+                        </button>
+                        <button class="btn-small" id="visualizerToggle">
+                            <i class="fas fa-wave-square"></i> Visualizador
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Listas de reproducción guardadas -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-music"></i> Mis Listas</h3>
+                    <div class="playlist-list">
+                        <div class="playlist-item">
+                            <i class="fas fa-headphones"></i>
+                            <span>Favoritas 2024</span>
+                        </div>
+                        <div class="playlist-item">
+                            <i class="fas fa-running"></i>
+                            <span>Para entrenar</span>
+                        </div>
+                        <div class="playlist-item">
+                            <i class="fas fa-moon"></i>
+                            <span>Relajación</span>
+                        </div>
+                        <div class="playlist-item">
+                            <i class="fas fa-car"></i>
+                            <span>Viaje en carretera</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Área principal -->
+            <main class="player-main">
+                <!-- Visualizador -->
+                <div class="visualizer-container">
+                    <canvas id="visualizerCanvas"></canvas>
+                    <div class="visualizer-overlay">
+                        <div class="album-art" id="albumArt">
+                            <i class="fas fa-music"></i>
+                        </div>
+                        <div class="song-info-large">
+                            <h2 id="currentSong">Selecciona una canción</h2>
+                            <p id="currentArtist">Artista</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controles principales -->
+                <div class="controls-main">
+                    <!-- Información actual -->
+                    <div class="now-playing">
+                        <div class="song-info">
+                            <h3 id="currentSongTitle">Ninguna canción</h3>
+                            <p id="currentAlbum">Álbum desconocido</p>
+                        </div>
+                        <div class="song-actions">
+                            <button class="btn-icon" id="likeBtn" title="Me gusta">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            <button class="btn-icon" id="lyricsBtn" title="Letra">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <button class="btn-icon" id="addToPlaylistBtn" title="Añadir a lista">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Barra de progreso -->
+                    <div class="progress-container">
+                        <span id="currentTime">0:00</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                            <input type="range" id="progressSlider" min="0" max="100" value="0" class="progress-slider">
+                        </div>
+                        <span id="duration">0:00</span>
+                    </div>
+
+                    <!-- Controles de reproducción -->
+                    <div class="playback-controls">
+                        <button class="btn-control" id="shuffleBtn" title="Aleatorio">
+                            <i class="fas fa-random"></i>
+                        </button>
+                        <button class="btn-control" id="prevBtn" title="Anterior">
+                            <i class="fas fa-step-backward"></i>
+                        </button>
+                        <button class="btn-play" id="playBtn" title="Reproducir">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <button class="btn-control" id="nextBtn" title="Siguiente">
+                            <i class="fas fa-step-forward"></i>
+                        </button>
+                        <button class="btn-control" id="repeatBtn" title="Repetir">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+
+                    <!-- Controles adicionales -->
+                    <div class="extra-controls">
+                        <div class="volume-control">
+                            <button class="btn-icon" id="muteBtn" title="Silenciar">
+                                <i class="fas fa-volume-up"></i>
+                            </button>
+                            <input type="range" id="volumeSlider" min="0" max="100" value="80" class="volume-slider">
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn-icon" id="visualizerModeBtn" title="Cambiar visualizador">
+                                <i class="fas fa-palette"></i>
+                            </button>
+                            <button class="btn-icon" id="settingsBtn" title="Ajustes">
+                                <i class="fas fa-cog"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lista de reproducción -->
+                <div class="playlist-section" style="background: rgba(26, 26, 46, 0.8); border-radius: 15px; padding: 1.5rem; border: 1px solid rgba(0, 245, 255, 0.3);">
+                    <h3 style="color: var(--primary-color); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-list-music"></i>
+                        <span id="currentPlaylistName">Todas las canciones</span>
+                        <span style="margin-left: auto; font-size: 0.8rem; color: var(--text-secondary);" id="playlistCount">0 canciones</span>
+                    </h3>
+                    <div class="songs-list" id="songsList" style="max-height: 300px;">
+                        <!-- Las canciones se cargan aquí dinámicamente -->
+                        <div style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+                            <i class="fas fa-music" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;"></i>
+                            <p>No hay canciones cargadas</p>
+                            <p style="font-size: 0.8rem; margin-top: 0.5rem;">Selecciona una carpeta con archivos de audio para comenzar</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información de audio -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                    <div style="background: rgba(26, 26, 46, 0.8); border-radius: 10px; padding: 1rem; border: 1px solid rgba(0, 245, 255, 0.2);">
+                        <h4 style="color: var(--primary-color); margin-bottom: 0.5rem; font-size: 0.9rem;">
+                            <i class="fas fa-info-circle"></i> Información del Archivo
+                        </h4>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                            <div>Formato: <span id="fileFormat">-</span></div>
+                            <div>Tamaño: <span id="fileSize">-</span></div>
+                            <div>Bitrate: <span id="fileBitrate">-</span></div>
+                        </div>
+                    </div>
+                    <div style="background: rgba(26, 26, 46, 0.8); border-radius: 10px; padding: 1rem; border: 1px solid rgba(0, 245, 255, 0.2);">
+                        <h4 style="color: var(--primary-color); margin-bottom: 0.5rem; font-size: 0.9rem;">
+                            <i class="fas fa-chart-line"></i> Estadísticas
+                        </h4>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                            <div>Reproducciones: <span id="playCount">0</span></div>
+                            <div>Última reproducción: <span id="lastPlayed">-</span></div>
+                            <div>Fecha añadido: <span id="dateAdded">-</span></div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Footer -->
+        <footer class="player-footer">
+            <div class="footer-info">
+                <span id="playerStatus">Listo - Selecciona una carpeta con música para comenzar</span>
+                <span id="bitrateInfo">-</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal de letras -->
+    <div class="modal" id="lyricsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Letra de la canción</h3>
+                <button class="modal-close" id="closeLyrics">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="lyricsContent" style="white-space: pre-line; line-height: 1.8; text-align: center; font-size: 1.1rem; color: var(--text-primary);">
+                    Selecciona una canción para ver la letra
+                    
+                    Puedes buscar letras online o añadirlas manualmente.
+                    
+                    🎵 🎶 🎵
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de ajustes -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Ajustes del Reproductor</h3>
+                <button class="modal-close" id="closeSettings">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <!-- Sección de reproducción -->
+                    <div>
+                        <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">
+                            <i class="fas fa-play-circle"></i> Reproducción
+                        </h4>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" id="autoPlayNext" checked>
+                                <span>Reproducción automática</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" id="crossfadeTracks">
+                                <span>Crossfade entre canciones</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" id="highQuality" checked>
+                                <span>Alta calidad de audio</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Sección de interfaz -->
+                    <div>
+                        <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">
+                            <i class="fas fa-desktop"></i> Interfaz
+                        </h4>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" id="smoothAnimations" checked>
+                                <span>Animaciones suaves</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" id="showSpectrum" checked>
+                                <span>Mostrar espectro de audio</span>
+                            </label>
+                            <div>
+                                <label for="visualizerQuality" style="display: block; margin-bottom: 0.25rem; color: var(--text-secondary);">
+                                    Calidad del visualizador:
+                                </label>
+                                <select id="visualizerQuality" style="width: 100%; padding: 0.5rem; border-radius: 5px; background: rgba(255,255,255,0.1); border: 1px solid var(--primary-color); color: var(--text-primary);">
+                                    <option value="low">Baja (mejor rendimiento)</option>
+                                    <option value="medium" selected>Media</option>
+                                    <option value="high">Alta (mejor calidad)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de almacenamiento -->
+                    <div>
+                        <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">
+                            <i class="fas fa-database"></i> Almacenamiento
+                        </h4>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>Espacio utilizado:</span>
+                                <span id="storageUsed">0 MB</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>Playlists guardadas:</span>
+                                <span id="savedPlaylists">0</span>
+                            </div>
+                            <button class="btn-small" style="align-self: flex-start;" id="clearCacheBtn">
+                                <i class="fas fa-broom"></i> Limpiar caché
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sección de atajos de teclado -->
+                    <div>
+                        <h4 style="color: var(--primary-color); margin-bottom: 0.5rem;">
+                            <i class="fas fa-keyboard"></i> Atajos de Teclado
+                        </h4>
+                        <div style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">
+                            <div><strong>Espacio:</strong> Play/Pause</div>
+                            <div><strong>Flechas:</strong> Volumen</div>
+                            <div><strong>Ctrl + →:</strong> Siguiente canción</div>
+                            <div><strong>Ctrl + ←:</strong> Canción anterior</div>
+                            <div><strong>F11:</strong> Pantalla completa</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel de equalizador -->
+    <div class="equalizer-panel" id="equalizerPanel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 style="color: var(--primary-color);">
+                <i class="fas fa-sliders-h"></i> Equalizador
+            </h3>
+            <button class="btn-icon" onclick="document.getElementById('equalizerPanel').classList.remove('show')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="eq-bands" id="eqBands">
+            <!-- Las bandas del equalizador se generan aquí -->
+        </div>
+        
+        <div style="margin: 1.5rem 0;">
+            <h4 style="color: var(--primary-color); margin-bottom: 1rem;">Preajustes</h4>
+            <div class="eq-presets">
+                <button class="eq-preset" data-preset="flat">Plano</button>
+                <button class="eq-preset" data-preset="rock">Rock</button>
+                <button class="eq-preset" data-preset="pop">Pop</button>
+                <button class="eq-preset" data-preset="jazz">Jazz</button>
+                <button class="eq-preset" data-preset="classical">Clásica</button>
+                <button class="eq-preset" data-preset="bass">Bass</button>
+                <button class="eq-preset" data-preset="vocal">Vocal</button>
+                <button class="eq-preset" data-preset="electronic">Electrónica</button>
+                <button class="eq-preset" data-preset="acoustic">Acústica</button>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+            <button class="btn-small" id="resetEqBtn">
+                <i class="fas fa-undo"></i> Restablecer
+            </button>
+            <button class="btn-small" id="saveEqPresetBtn">
+                <i class="fas fa-save"></i> Guardar Preajuste
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de creación de playlist -->
+    <div class="modal" id="createPlaylistModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Crear Nueva Lista</h3>
+                <button class="modal-close" id="closeCreatePlaylist">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div>
+                        <label for="playlistName" style="display: block; margin-bottom: 0.5rem; color: var(--text-primary);">
+                            Nombre de la lista:
+                        </label>
+                        <input type="text" id="playlistName" placeholder="Mi lista de reproducción" style="width: 100%; padding: 0.75rem; border-radius: 8px; background: rgba(255,255,255,0.1); border: 1px solid var(--primary-color); color: var(--text-primary);">
+                    </div>
+                    <div>
+                        <label for="playlistDescription" style="display: block; margin-bottom: 0.5rem; color: var(--text-primary);">
+                            Descripción (opcional):
+                        </label>
+                        <textarea id="playlistDescription" placeholder="Describe tu lista..." rows="3" style="width: 100%; padding: 0.75rem; border-radius: 8px; background: rgba(255,255,255,0.1); border: 1px solid var(--primary-color); color: var(--text-primary); resize: vertical;"></textarea>
+                    </div>
+                    <div>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" id="playlistPublic">
+                            <span>Lista pública</span>
+                        </label>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem;">
+                        <button class="btn-small" id="cancelCreatePlaylist">
+                            Cancelar
+                        </button>
+                        <button class="btn-small" id="confirmCreatePlaylist" style="background: var(--primary-color); color: var(--bg-primary);">
+                            <i class="fas fa-plus"></i> Crear Lista
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación -->
+    <div class="notification" id="notification"></div>
+
+    <!-- Scripts -->
+    <script src="equalizer.js"></script>
+    <script src="visualizer.js"></script>
+    <script src="script.js"></script>
+
+    <script>
+        // Configuración adicional del DOM
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar modal de ajustes
+            const settingsBtn = document.getElementById('settingsBtn');
+            const settingsModal = document.getElementById('settingsModal');
+            const closeSettings = document.getElementById('closeSettings');
+            
+            if (settingsBtn && settingsModal) {
+                settingsBtn.addEventListener('click', () => {
+                    settingsModal.classList.add('show');
+                });
+                
+                closeSettings.addEventListener('click', () => {
+                    settingsModal.classList.remove('show');
+                });
+                
+                settingsModal.addEventListener('click', (e) => {
+                    if (e.target === settingsModal) {
+                        settingsModal.classList.remove('show');
+                    }
+                });
+            }
+            
+            // Configurar modal de creación de playlist
+            const addToPlaylistBtn = document.getElementById('addToPlaylistBtn');
+            const createPlaylistModal = document.getElementById('createPlaylistModal');
+            const closeCreatePlaylist = document.getElementById('closeCreatePlaylist');
+            const cancelCreatePlaylist = document.getElementById('cancelCreatePlaylist');
+            
+            if (addToPlaylistBtn && createPlaylistModal) {
+                addToPlaylistBtn.addEventListener('click', () => {
+                    createPlaylistModal.classList.add('show');
+                });
+                
+                closeCreatePlaylist.addEventListener('click', () => {
+                    createPlaylistModal.classList.remove('show');
+                });
+                
+                cancelCreatePlaylist.addEventListener('click', () => {
+                    createPlaylistModal.classList.remove('show');
+                });
+                
+                createPlaylistModal.addEventListener('click', (e) => {
+                    if (e.target === createPlaylistModal) {
+                        createPlaylistModal.classList.remove('show');
+                    }
+                });
+            }
+            
+            // Efectos visuales adicionales
+            const uploadArea = document.getElementById('uploadArea');
+            if (uploadArea) {
+                uploadArea.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.02)';
+                    this.style.boxShadow = '0 0 20px var(--primary-color)';
+                });
+                
+                uploadArea.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                    this.style.boxShadow = 'none';
+                });
+            }
+            
+            // Efecto de pulsación en botón de play
+            const playBtn = document.getElementById('playBtn');
+            if (playBtn) {
+                playBtn.addEventListener('mousedown', function() {
+                    this.style.transform = 'scale(0.95)';
+                });
+                
+                playBtn.addEventListener('mouseup', function() {
+                    this.style.transform = 'scale(1)';
+                });
+                
+                playBtn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
